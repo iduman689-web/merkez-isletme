@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sistem Yönetim Merkezi | Süper Admin</title>
+  <style>
+    :root {
+      --bg: #0f1115;
+      --card: #181b22;
+      --border: #2a2f3a;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --success: #10b981;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; padding: 24px; }
+    .container { max-width: 1200px; margin: 0 auto; }
+    .hidden { display: none !important; }
+
+    /* Login Ekranı */
+    .login-box { max-width: 400px; margin: 100px auto; background: var(--card); padding: 32px; border-radius: 12px; border: 1px solid var(--border); }
+    .login-box h2 { margin-bottom: 8px; font-size: 22px; }
+    .login-box p { color: var(--muted); font-size: 14px; margin-bottom: 24px; }
+
+    /* Form Elemanları */
+    .form-group { margin-bottom: 16px; }
+    label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 6px; }
+    input[type="text"], input[type="email"], input[type="password"], input[type="color"], select {
+      width: 100%; padding: 10px 12px; background: var(--bg); border: 1px solid var(--border);
+      border-radius: 8px; color: var(--text); font-size: 14px; outline: none;
+    }
+    input:focus { border-color: var(--primary); }
+    button, .btn-link {
+      padding: 10px 16px; border: none; border-radius: 8px; font-weight: 600; cursor: pointer;
+      font-size: 14px; transition: 0.2s; text-decoration: none; display: inline-block;
+    }
+    .btn-primary { background: var(--primary); color: #fff; width: 100%; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-sm { padding: 6px 12px; font-size: 12px; }
+    .btn-success { background: rgba(16, 185, 129, 0.15); color: var(--success); border: 1px solid var(--success); }
+    .btn-danger { background: rgba(239, 68, 68, 0.15); color: var(--danger); border: 1px solid var(--danger); }
+    .btn-outline { background: transparent; color: var(--muted); border: 1px solid var(--border); }
+    .btn-outline:hover { color: var(--text); border-color: var(--muted); }
+
+    /* Dashboard Düzeni */
+    header { display: flex; justify-content: space-between; align-items: center; padding-bottom: 20px; border-bottom: 1px solid var(--border); margin-bottom: 24px; flex-wrap: wrap; gap: 12px; }
+    .grid { display: grid; grid-template-columns: 360px 1fr; gap: 24px; }
+    @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 20px; }
+    .card h3 { font-size: 16px; margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
+
+    /* Modül Checkboxları */
+    .modules-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px; }
+    .checkbox-item { display: flex; align-items: center; gap: 8px; font-size: 13px; background: var(--bg); padding: 8px 10px; border-radius: 6px; border: 1px solid var(--border); cursor: pointer; }
+
+    /* İşletme Listesi */
+    .shop-item { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 16px; margin-bottom: 12px; display: flex; flex-direction: column; gap: 12px; }
+    .shop-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+    .badge { padding: 4px 8px; border-radius: 6px; font-size: 11px; font-weight: 700; text-transform: uppercase; }
+    .badge-active { background: rgba(16, 185, 129, 0.15); color: var(--success); }
+    .badge-passive { background: rgba(239, 68, 68, 0.15); color: var(--danger); }
+    .shop-meta { font-size: 12px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 12px; }
+    .shop-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; border-top: 1px solid var(--border); padding-top: 12px; }
+    .module-pill { font-size: 11px; padding: 5px 9px; border-radius: 4px; background: var(--card); border: 1px solid var(--border); color: var(--muted); cursor: pointer; user-select: none; }
+    .module-pill.on { border-color: var(--primary); color: var(--primary); background: rgba(59, 130, 246, 0.1); }
+    .status-msg { font-size: 13px; margin-top: 12px; text-align: center; }
+  </style>
+</head>
+<body>
+
+  <!-- GİRİŞ EKRANI -->
+  <div id="loginView" class="login-box">
+    <h2>Süper Admin Girişi</h2>
+    <p>Merkezi altyapı ve işletme yönetim paneli</p>
+    <form id="loginForm">
+      <div class="form-group">
+        <label>Yönetici E-posta</label>
+        <input type="email" id="adminEmail" required placeholder="admin@sistem.com">
+      </div>
+      <div class="form-group">
+        <label>Şifre</label>
+        <input type="password" id="adminPass" required placeholder="••••••••">
+      </div>
+      <button type="submit" class="btn-primary">Sisteme Giriş Yap</button>
+      <div id="loginError" class="status-msg" style="color: var(--danger);"></div>
+    </form>
+  </div>
+
+  <!-- ANA YÖNETİM PANELİ -->
+  <div id="dashboardView" class="container hidden">
+    <header>
+      <div>
+        <h2>Merkezi Sistem Kontrolü</h2>
+        <span style="font-size: 13px; color: var(--muted);" id="activeAdminInfo"></span>
+      </div>
+      <button id="logoutBtn" class="btn-outline btn-sm">Çıkış Yap</button>
+    </header>
+
+    <div class="grid">
+      <!-- YENİ İŞLETME OLUŞTURMA FORMU -->
+      <div class="card">
+        <h3>Yeni İşletme Tanımla</h3>
+        <form id="createShopForm">
+          <div class="form-group">
+            <label>Sistem Kimliği (shopId - Türkçe karakter/boşluk yok)</label>
+            <input type="text" id="newShopId" required placeholder="ornek: aksoy_cafe">
+          </div>
+          <div class="form-group">
+            <label>İşletme Görünen Adı</label>
+            <input type="text" id="newShopName" required placeholder="Örn: Aksoy Cafe">
+          </div>
+          <div class="form-group">
+            <label>Bağlanacak Alan Adı (Domain)</label>
+            <input type="text" id="newDomain" required placeholder="aksoycafe.test">
+          </div>
+          <div class="form-group">
+            <label>İşletme Paneli Giriş E-postası</label>
+            <input type="email" id="newOwnerEmail" required placeholder="kasa@aksoycafe.com">
+          </div>
+          <div class="form-group">
+            <label>İşletme Paneli Şifresi (En az 6 karakter)</label>
+            <input type="text" id="newOwnerPass" required minlength="6" placeholder="Aksoy1234!">
+          </div>
+          <div class="form-group">
+            <label>Tema Ana Rengi</label>
+            <input type="color" id="newThemeColor" value="#3b82f6">
+          </div>
+          <div class="form-group">
+            <label>Aktif Modüller</label>
+            <div class="modules-grid">
+              <label class="checkbox-item"><input type="checkbox" id="modQr" checked> QR Menü</label>
+              <label class="checkbox-item"><input type="checkbox" id="modKasa" checked> Kasa Sistemi</label>
+              <label class="checkbox-item"><input type="checkbox" id="modNot" checked> Sipariş Notu</label>
+              <label class="checkbox-item"><input type="checkbox" id="modGarson"> Garson Çağrı</label>
+            </div>
+          </div>
+          <button type="submit" class="btn-primary" id="createBtn">Altyapıyı Oluştur</button>
+          <div id="createStatus" class="status-msg"></div>
+        </form>
+      </div>
+
+      <!-- KAYITLI İŞLETMELER LİSTESİ -->
+      <div class="card">
+        <h3>Sisteme Bağlı İşletmeler (<span id="shopCount">0</span>)</h3>
+        <div id="shopList">Yükleniyor...</div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut, createUserWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { getDatabase, ref, get, set, update, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCA6C37F0mrmiKvpbpZ1g-yXz56wlEag6I",
+      authDomain: "merkez-isletme.firebaseapp.com",
+      databaseURL: "https://merkez-isletme-default-rtdb.europe-west1.firebasedatabase.app",
+      projectId: "merkez-isletme",
+      storageBucket: "merkez-isletme.firebasestorage.app",
+      messagingSenderId: "861389195365",
+      appId: "1:861389195365:web:ec0a93b287f428b66e1e8c"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getDatabase(app);
+
+    // Yönetici oturumunu düşürmeden yeni işletme kullanıcısı açmak için ikincil uygulama
+    const secondaryApp = initializeApp(firebaseConfig, "SecondaryAuthApp");
+    const secondaryAuth = getAuth(secondaryApp);
+
+    const loginView = document.getElementById("loginView");
+    const dashboardView = document.getElementById("dashboardView");
+    const loginError = document.getElementById("loginError");
+
+    // Oturum ve Süper Admin Yetki Kontrolü
+    onAuthStateChanged(auth, async (user) => {
+      if (!user) {
+        loginView.classList.remove("hidden");
+        dashboardView.classList.add("hidden");
+        return;
+      }
+
+      const adminSnap = await get(ref(db, `super_admins/${user.uid}`));
+      if (!adminSnap.exists() || adminSnap.val() !== true) {
+        loginError.textContent = "Bu hesabın Süper Admin yetkisi bulunmuyor.";
+        await signOut(auth);
+        return;
+      }
+
+      document.getElementById("activeAdminInfo").textContent = `Oturum: ${user.email} (${user.uid})`;
+      loginView.classList.add("hidden");
+      dashboardView.classList.remove("hidden");
+      listenShops();
+    });
+
+    // Giriş Formu
+    document.getElementById("loginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      loginError.textContent = "";
+      try {
+        await signInWithEmailAndPassword(
+          auth,
+          document.getElementById("adminEmail").value.trim(),
+          document.getElementById("adminPass").value
+        );
+      } catch (err) {
+        loginError.textContent = "Giriş başarısız: " + err.message;
+      }
+    });
+
+    // Çıkış
+    document.getElementById("logoutBtn").addEventListener("click", () => signOut(auth));
+
+    // Yeni İşletme Oluşturma
+    document.getElementById("createShopForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const statusEl = document.getElementById("createStatus");
+      const btn = document.getElementById("createBtn");
+      btn.disabled = true;
+      statusEl.style.color = "var(--muted)";
+      statusEl.textContent = "Veritabanı ve güvenlik anahtarları oluşturuluyor...";
+
+      const rawId = document.getElementById("newShopId").value.trim().toLowerCase().replace(/[^a-z0-9_]/g, "_");
+      const shopName = document.getElementById("newShopName").value.trim();
+      const rawDomain = document.getElementById("newDomain").value.trim().toLowerCase().replace(/^https?:\/\//, "").replace(/\/$/, "");
+      const cleanDomainKey = rawDomain.replace(/\./g, "_");
+      const email = document.getElementById("newOwnerEmail").value.trim();
+      const password = document.getElementById("newOwnerPass").value;
+      const anaRenk = document.getElementById("newThemeColor").value;
+
+      try {
+        const existingShop = await get(ref(db, `dukkanlar/${rawId}`));
+        if (existingShop.exists()) {
+          throw new Error("Bu sistem kimliği (shopId) zaten kullanımda.");
+        }
+
+        const userCred = await createUserWithEmailAndPassword(secondaryAuth, email, password);
+        const newUid = userCred.user.uid;
+        await signOut(secondaryAuth);
+
+        await set(ref(db, `kullanicilar/${newUid}`), {
+          shopId: rawId,
+          ad: shopName,
+          email: email
+        });
+
+        await set(ref(db, `domain_eslesmeleri/${cleanDomainKey}`), rawId);
+
+        await set(ref(db, `dukkanlar/${rawId}`), {
+          ayarlar: {
+            ad: shopName,
+            domain: rawDomain,
+            aktif: true,
+            olusturmaTarihi: new Date().toISOString(),
+            tema: {
+              anaRenk: anaRenk,
+              varsayilanMod: "dark"
+            },
+            moduller: {
+              qrMenu: document.getElementById("modQr").checked,
+              kasaSistemi: document.getElementById("modKasa").checked,
+              siparisNotu: document.getElementById("modNot").checked,
+              garsonCagrisi: document.getElementById("modGarson").checked
+            }
+          }
+        });
+
+        statusEl.style.color = "var(--success)";
+        statusEl.textContent = `Başarılı! ${rawId} sisteme eklendi.`;
+        e.target.reset();
+      } catch (err) {
+        statusEl.style.color = "var(--danger)";
+        statusEl.textContent = "Hata: " + err.message;
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    // İşletmeleri Canlı Listeleme ve Yönetme
+    function listenShops() {
+      onValue(ref(db, "dukkanlar"), (snapshot) => {
+        const listEl = document.getElementById("shopList");
+        const countEl = document.getElementById("shopCount");
+        listEl.innerHTML = "";
+
+        if (!snapshot.exists()) {
+          countEl.textContent = "0";
+          listEl.innerHTML = "<p style='color:var(--muted); font-size:14px;'>Henüz tanımlı işletme yok.</p>";
+          return;
+        }
+
+        const data = snapshot.val();
+        const keys = Object.keys(data);
+        countEl.textContent = keys.length;
+
+        keys.forEach((shopId) => {
+          const ayar = data[shopId].ayarlar || {};
+          const mod = ayar.moduller || {};
+          const aktif = ayar.aktif === true;
+
+          const item = document.createElement("div");
+          item.className = "shop-item";
+          item.innerHTML = `
+            <div class="shop-header">
+              <div>
+                <strong>${ayar.ad || shopId}</strong>
+                <div class="shop-meta" style="margin-top:4px;">
+                  <span>ID: <code>${shopId}</code></span>
+                  <span>Domain: <code>${ayar.domain || "-"}</code></span>
+                  <span>Test Linki: <code>?shop=${shopId}</code></span>
+                </div>
+              </div>
+              <span class="badge ${aktif ? "badge-active" : "badge-passive"}">
+                ${aktif ? "AKTİF" : "ASKIDA"}
+              </span>
+            </div>
+            <div class="shop-actions">
+              <a href="panel.html?shop=${shopId}" target="_blank" class="btn-link btn-sm btn-outline">Panele Gir ↗</a>
+              <button class="btn-sm ${aktif ? "btn-danger" : "btn-success"}" data-action="toggle-active" data-id="${shopId}" data-val="${!aktif}">
+                ${aktif ? "Sistemi Askıya Al" : "Sistemi Aktifleştir"}
+              </button>
+              <span class="module-pill ${mod.qrMenu ? "on" : ""}" data-mod="qrMenu" data-id="${shopId}" data-val="${!mod.qrMenu}">QR Menü</span>
+              <span class="module-pill ${mod.kasaSistemi ? "on" : ""}" data-mod="kasaSistemi" data-id="${shopId}" data-val="${!mod.kasaSistemi}">Kasa</span>
+              <span class="module-pill ${mod.siparisNotu ? "on" : ""}" data-mod="siparisNotu" data-id="${shopId}" data-val="${!mod.siparisNotu}">Sipariş Notu</span>
+              <span class="module-pill ${mod.garsonCagrisi ? "on" : ""}" data-mod="garsonCagrisi" data-id="${shopId}" data-val="${!mod.garsonCagrisi}">Garson Çağrı</span>
+            </div>
+          `;
+          listEl.appendChild(item);
+        });
+
+        listEl.querySelectorAll("[data-action='toggle-active']").forEach((btn) => {
+          btn.onclick = () => {
+            const id = btn.dataset.id;
+            const nextVal = btn.dataset.val === "true";
+            update(ref(db, `dukkanlar/${id}/ayarlar`), { aktif: nextVal });
+          };
+        });
+
+        listEl.querySelectorAll("[data-mod]").forEach((pill) => {
+          pill.onclick = () => {
+            const id = pill.dataset.id;
+            const modKey = pill.dataset.mod;
+            const nextVal = pill.dataset.val === "true";
+            update(ref(db, `dukkanlar/${id}/ayarlar/moduller`), { [modKey]: nextVal });
+          };
+        });
+      });
+    }
+  </script>
+</body>
+</html>
