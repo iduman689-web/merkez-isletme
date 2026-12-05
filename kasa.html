@@ -21,7 +21,11 @@
     body { background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 40px; }
     .hidden { display: none !important; }
 
-    /* Giriş & Durum Kutuları */
+    .super-banner {
+      background: var(--warning); color: #000; padding: 8px 16px; font-size: 13px;
+      font-weight: 700; display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    }
+
     .center-box {
       max-width: 400px; margin: 90px auto; background: var(--surface); padding: 32px;
       border-radius: 16px; border: 1px solid var(--border);
@@ -41,13 +45,11 @@
     }
     .btn-primary { background: var(--primary); color: #fff; width: 100%; }
     .btn-success { background: var(--success); color: #fff; }
-    .btn-warning { background: var(--warning); color: #000; }
     .btn-danger { background: rgba(239, 68, 68, 0.15); color: var(--danger); border: 1px solid var(--danger); }
     .btn-outline { background: transparent; color: var(--muted); border: 1px solid var(--border); }
     .btn-outline:hover { color: var(--text); border-color: var(--muted); }
     .btn-sm { padding: 6px 10px; font-size: 12px; }
 
-    /* Üst Header */
     header {
       background: var(--surface); border-bottom: 1px solid var(--border); padding: 14px 20px;
       display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
@@ -59,7 +61,6 @@
     .brand span { font-size: 12px; color: var(--muted); display: block; }
     .header-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 
-    /* Ana Yerleşim */
     .container { max-width: 1340px; margin: 20px auto; padding: 0 16px; }
     .tabs { display: flex; gap: 8px; margin-bottom: 18px; flex-wrap: wrap; }
     .tab-btn {
@@ -76,7 +77,6 @@
     .card-head h3 { font-size: 15px; }
     .count-pill { background: var(--primary); color: #fff; padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 700; }
 
-    /* Gelen Sipariş & Garson Çağrı Kartları */
     .alert-card {
       background: var(--surface-2); border: 1px solid var(--warning); border-radius: 12px;
       padding: 14px; margin-bottom: 12px; animation: pulseBorder 2s infinite;
@@ -93,7 +93,6 @@
     .alert-note { background: rgba(245, 158, 11, 0.12); color: #fcd34d; padding: 6px 10px; border-radius: 6px; font-size: 12px; margin-bottom: 10px; }
     .alert-actions { display: flex; gap: 8px; }
 
-    /* Masa Grid */
     .tables-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(155px, 1fr)); gap: 12px; }
     .table-box {
       background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px;
@@ -106,7 +105,6 @@
     .table-status { font-size: 12px; color: var(--muted); }
     .table-box.occupied .table-status { color: var(--success); font-weight: 700; font-size: 15px; }
 
-    /* Modal (Masa Adisyonu) */
     .modal-backdrop {
       position: fixed; inset: 0; background: rgba(0, 0, 0, 0.72); z-index: 50;
       display: flex; align-items: center; justify-content: center; padding: 16px;
@@ -119,7 +117,6 @@
     .qty-btn { width: 26px; height: 26px; border-radius: 6px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); font-weight: bold; }
     .pay-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
 
-    /* Gün Sonu İstatistikleri */
     .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; margin-bottom: 18px; }
     .stat-card { background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
     .stat-card span { font-size: 12px; color: var(--muted); display: block; margin-bottom: 6px; }
@@ -128,6 +125,12 @@
   </style>
 </head>
 <body>
+
+  <!-- SÜPER ADMİN SEÇİCİ BANDI -->
+  <div id="superAdminBanner" class="super-banner hidden">
+    <span id="superBannerText">Süper Admin Kasa Görünümü</span>
+    <select id="adminShopSelector" style="width:auto; padding:4px 8px; font-size:12px; background:#fff; color:#000; border:none;"></select>
+  </div>
 
   <!-- KASA GİRİŞ EKRANI -->
   <div id="loginView" class="center-box">
@@ -178,12 +181,9 @@
         <button class="tab-btn" data-tab="tabReport">Gün Sonu & Kasa Özeti</button>
       </div>
 
-      <!-- SEKME 1: CANLI OPERASYON -->
       <div id="tabLive" class="tab-content">
         <div class="pos-layout">
-          <!-- SOL KOLON: CANLI QR BİLDİRİMLERİ -->
           <div>
-            <!-- Garson Çağrıları -->
             <div id="waiterBox" class="card hidden" style="border-color: var(--danger);">
               <div class="card-head">
                 <h3 style="color:var(--danger);">🔔 Garson Çağrıları</h3>
@@ -192,7 +192,6 @@
               <div id="waiterList"></div>
             </div>
 
-            <!-- Gelen QR Siparişler -->
             <div class="card">
               <div class="card-head">
                 <h3>📲 Gelen QR Siparişler</h3>
@@ -204,7 +203,6 @@
             </div>
           </div>
 
-          <!-- SAĞ KOLON: MASALAR -->
           <div class="card">
             <div class="card-head">
               <h3>Masalar & Açık Adisyonlar</h3>
@@ -215,7 +213,6 @@
         </div>
       </div>
 
-      <!-- SEKME 2: GÜN SONU & KASA RAPORU -->
       <div id="tabReport" class="tab-content hidden">
         <div class="stats-grid">
           <div class="stat-card">
@@ -249,7 +246,7 @@
     </div>
   </div>
 
-  <!-- MASA DETAY & ADİSYON MODALI -->
+  <!-- MASA DETAY MODALI -->
   <div id="tableModal" class="modal-backdrop hidden">
     <div class="modal-box">
       <div class="card-head">
@@ -257,13 +254,11 @@
         <button id="closeTableModalBtn" class="btn-outline btn-sm">✕ Kapat</button>
       </div>
 
-      <!-- Kasadan Hızlı Ürün Ekleme -->
       <div style="display:flex; gap:8px; margin-bottom:14px; flex-wrap:wrap;">
         <select id="manualProductSelect" style="flex:1; min-width:180px;"></select>
         <button id="manualAddBtn" class="btn-primary" style="width:auto;">+ Adisyona Ekle</button>
       </div>
 
-      <!-- Masa Ürün Listesi -->
       <div id="modalBillItems" style="margin-bottom:14px;"></div>
 
       <div style="display:flex; justify-content:space-between; align-items:center; font-size:18px; font-weight:800; padding-top:10px; border-top:1px solid var(--border);">
@@ -281,7 +276,7 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-    import { getDatabase, ref, get, set, push, remove, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+    import { getDatabase, ref, get, set, push, remove, onValue, off } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyCA6C37F0mrmiKvpbpZ1g-yXz56wlEag6I",
@@ -298,10 +293,12 @@
     const db = getDatabase(app);
 
     let currentShopId = null;
+    let isSuperAdmin = false;
     let soundEnabled = true;
     let initialLoadDone = false;
     let lastOrderIds = new Set();
     let lastWaiterIds = new Set();
+    let activeRefs = [];
 
     let masalarCache = {};
     let menuProductsCache = {};
@@ -310,7 +307,6 @@
 
     const DEFAULT_TABLES = Array.from({ length: 12 }, (_, i) => `Masa ${i + 1}`);
 
-    // Tarayıcı İçi Zil Sesi (Harici ses dosyası gerektirmez)
     function playNotificationChime() {
       if (!soundEnabled) return;
       try {
@@ -337,7 +333,6 @@
       if (soundEnabled) playNotificationChime();
     });
 
-    // Sekme Geçişleri
     document.querySelectorAll(".tab-btn").forEach(btn => {
       btn.addEventListener("click", () => {
         document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
@@ -347,21 +342,20 @@
       });
     });
 
-    // Oturum ve Dükkan Yetki Kontrolü
     onAuthStateChanged(auth, async (user) => {
       if (!user) {
         document.getElementById("loginView").classList.remove("hidden");
         document.getElementById("posView").classList.add("hidden");
         document.getElementById("suspendedView").classList.add("hidden");
+        document.getElementById("superAdminBanner").classList.add("hidden");
         return;
       }
 
-      const urlShop = new URLSearchParams(window.location.search).get("shop");
       const superSnap = await get(ref(db, `super_admins/${user.uid}`));
-      const isSuper = superSnap.exists() && superSnap.val() === true;
+      isSuperAdmin = superSnap.exists() && superSnap.val() === true;
 
-      if (isSuper && urlShop) {
-        currentShopId = urlShop;
+      if (isSuperAdmin) {
+        await setupSuperAdminPos();
       } else {
         const userShopSnap = await get(ref(db, `kullanicilar/${user.uid}/shopId`));
         if (!userShopSnap.exists()) {
@@ -370,20 +364,62 @@
           return;
         }
         currentShopId = userShopSnap.val();
+        initPosListeners();
       }
-
-      initPosListeners();
     });
 
+    async function setupSuperAdminPos() {
+      const banner = document.getElementById("superAdminBanner");
+      const selector = document.getElementById("adminShopSelector");
+      banner.classList.remove("hidden");
+
+      const shopsSnap = await get(ref(db, "dukkanlar"));
+      if (!shopsSnap.exists()) {
+        document.getElementById("superBannerText").textContent = "Henüz kayıtlı işletme yok.";
+        document.getElementById("loginView").classList.add("hidden");
+        return;
+      }
+
+      const shops = shopsSnap.val();
+      const shopKeys = Object.keys(shops);
+      selector.innerHTML = shopKeys.map(id => `<option value="${id}">${shops[id]?.ayarlar?.ad || id} (${id})</option>`).join("");
+
+      const urlShop = new URLSearchParams(window.location.search).get("shop");
+      currentShopId = (urlShop && shops[urlShop]) ? urlShop : shopKeys[0];
+      selector.value = currentShopId;
+
+      selector.onchange = () => {
+        currentShopId = selector.value;
+        window.history.replaceState({}, "", `?shop=${currentShopId}`);
+        initPosListeners();
+      };
+
+      initPosListeners();
+    }
+
+    function clearListeners() {
+      activeRefs.forEach(r => off(r));
+      activeRefs = [];
+      initialLoadDone = false;
+      lastOrderIds.clear();
+      lastWaiterIds.clear();
+    }
+
     function initPosListeners() {
+      clearListeners();
+      if (isSuperAdmin) {
+        document.getElementById("superBannerText").textContent = `Süper Admin Kasa Modu: ${currentShopId}`;
+      }
+
       document.getElementById("openMenuBtn").href = `index.html?shop=${currentShopId}&masa=Masa%201`;
       document.getElementById("openPanelBtn").href = `panel.html?shop=${currentShopId}`;
 
-      // 1. İşletme Ayarları & Aktiflik Kontrolü
-      onValue(ref(db, `dukkanlar/${currentShopId}/ayarlar`), (snap) => {
+      const ayarRef = ref(db, `dukkanlar/${currentShopId}/ayarlar`);
+      activeRefs.push(ayarRef);
+      onValue(ayarRef, (snap) => {
         if (!snap.exists()) return;
         const ayar = snap.val();
-        if (ayar.aktif !== true) {
+        if (ayar.aktif !== true && !isSuperAdmin) {
           document.getElementById("loginView").classList.add("hidden");
           document.getElementById("posView").classList.add("hidden");
           document.getElementById("suspendedView").classList.remove("hidden");
@@ -400,8 +436,9 @@
         }
       });
 
-      // 2. Menü Ürünleri (Kasadan manuel ekleme için)
-      onValue(ref(db, `dukkanlar/${currentShopId}/menu/urunler`), (snap) => {
+      const urunRef = ref(db, `dukkanlar/${currentShopId}/menu/urunler`);
+      activeRefs.push(urunRef);
+      onValue(urunRef, (snap) => {
         menuProductsCache = snap.exists() ? snap.val() : {};
         const sel = document.getElementById("manualProductSelect");
         const ids = Object.keys(menuProductsCache);
@@ -410,15 +447,15 @@
           : ids.map(id => `<option value="${id}">${escapeHtml(menuProductsCache[id].ad)} (${menuProductsCache[id].fiyat} ₺)</option>`).join("");
       });
 
-      // 3. Gelen QR Sipariş Bildirimleri
-      onValue(ref(db, `dukkanlar/${currentShopId}/siparis_bildirimleri`), (snap) => {
+      const orderRef = ref(db, `dukkanlar/${currentShopId}/siparis_bildirimleri`);
+      activeRefs.push(orderRef);
+      onValue(orderRef, (snap) => {
         const listEl = document.getElementById("incomingOrdersList");
         const countEl = document.getElementById("orderCount");
         const orders = snap.exists() ? snap.val() : {};
         const ids = Object.keys(orders);
         countEl.textContent = ids.length;
 
-        // Yeni sipariş geldiyse ses çal
         if (initialLoadDone) {
           const hasNew = ids.some(id => !lastOrderIds.has(id));
           if (hasNew) playNotificationChime();
@@ -484,8 +521,9 @@
         });
       });
 
-      // 4. Garson Çağrıları
-      onValue(ref(db, `dukkanlar/${currentShopId}/garson_cagrilari`), (snap) => {
+      const waiterRef = ref(db, `dukkanlar/${currentShopId}/garson_cagrilari`);
+      activeRefs.push(waiterRef);
+      onValue(waiterRef, (snap) => {
         const box = document.getElementById("waiterBox");
         const listEl = document.getElementById("waiterList");
         const calls = snap.exists() ? snap.val() : {};
@@ -524,15 +562,17 @@
         });
       });
 
-      // 5. Masalar & Açık Adisyonlar
-      onValue(ref(db, `dukkanlar/${currentShopId}/masalar`), (snap) => {
+      const masaRef = ref(db, `dukkanlar/${currentShopId}/masalar`);
+      activeRefs.push(masaRef);
+      onValue(masaRef, (snap) => {
         masalarCache = snap.exists() ? snap.val() : {};
         renderTables();
         if (selectedTableName) renderTableModal(selectedTableName);
       });
 
-      // 6. Kapanan Oturumlar (Gün Sonu Özeti)
-      onValue(ref(db, `dukkanlar/${currentShopId}/kapali_oturumlar`), (snap) => {
+      const closedRef = ref(db, `dukkanlar/${currentShopId}/kapali_oturumlar`);
+      activeRefs.push(closedRef);
+      onValue(closedRef, (snap) => {
         closedSessionsCache = snap.exists() ? snap.val() : {};
         renderReport();
       });
@@ -623,7 +663,6 @@
       }
     }
 
-    // Kasadan Manuel Ürün Ekleme
     document.getElementById("manualAddBtn").addEventListener("click", async () => {
       if (!selectedTableName) return;
       const prodId = document.getElementById("manualProductSelect").value;
@@ -643,7 +682,6 @@
       });
     });
 
-    // Hesabı Kapat (Nakit veya Kart)
     async function closeTableAccount(odemeTuru) {
       if (!selectedTableName) return;
       const m = masalarCache[selectedTableName];
@@ -677,7 +715,6 @@
       });
     });
 
-    // Gün Sonu Raporu Çizimi
     function renderReport() {
       const today = new Date().toISOString().slice(0, 10);
       const sessions = Object.values(closedSessionsCache).filter(s => (s.kapanisTarihi || "").startsWith(today));
