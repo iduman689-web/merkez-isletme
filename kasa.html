@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Canlı Kasa & Masa Yönetimi</title>
+  <style>
+    :root {
+      --bg: #0d1015;
+      --surface: #161b24;
+      --surface-2: #1f2633;
+      --border: #2b3445;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --primary: #3b82f6;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 40px; }
+    .hidden { display: none !important; }
+
+    /* Giriş & Durum Kutuları */
+    .center-box {
+      max-width: 400px; margin: 90px auto; background: var(--surface); padding: 32px;
+      border-radius: 16px; border: 1px solid var(--border);
+    }
+    .center-box h2 { font-size: 21px; margin-bottom: 8px; }
+    .center-box p { color: var(--muted); font-size: 14px; margin-bottom: 20px; line-height: 1.5; }
+    .form-group { margin-bottom: 14px; }
+    label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+    input, select {
+      width: 100%; padding: 10px 12px; background: var(--bg); border: 1px solid var(--border);
+      border-radius: 8px; color: var(--text); font-size: 14px; outline: none;
+    }
+    input:focus, select:focus { border-color: var(--primary); }
+    button {
+      padding: 10px 14px; border: none; border-radius: 8px; font-weight: 600;
+      cursor: pointer; font-size: 13px; transition: 0.2s;
+    }
+    .btn-primary { background: var(--primary); color: #fff; width: 100%; }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-warning { background: var(--warning); color: #000; }
+    .btn-danger { background: rgba(239, 68, 68, 0.15); color: var(--danger); border: 1px solid var(--danger); }
+    .btn-outline { background: transparent; color: var(--muted); border: 1px solid var(--border); }
+    .btn-outline:hover { color: var(--text); border-color: var(--muted); }
+    .btn-sm { padding: 6px 10px; font-size: 12px; }
+
+    /* Üst Header */
+    header {
+      background: var(--surface); border-bottom: 1px solid var(--border); padding: 14px 20px;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+      position: sticky; top: 0; z-index: 30;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .live-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--success); box-shadow: 0 0 8px var(--success); }
+    .brand h1 { font-size: 17px; }
+    .brand span { font-size: 12px; color: var(--muted); display: block; }
+    .header-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    /* Ana Yerleşim */
+    .container { max-width: 1340px; margin: 20px auto; padding: 0 16px; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 18px; flex-wrap: wrap; }
+    .tab-btn {
+      background: var(--surface); color: var(--muted); border: 1px solid var(--border);
+      padding: 10px 16px; border-radius: 8px; font-size: 13px; font-weight: 700;
+    }
+    .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    .pos-layout { display: grid; grid-template-columns: 380px 1fr; gap: 20px; align-items: start; }
+    @media (max-width: 960px) { .pos-layout { grid-template-columns: 1fr; } }
+
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 18px; margin-bottom: 18px; }
+    .card-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+    .card-head h3 { font-size: 15px; }
+    .count-pill { background: var(--primary); color: #fff; padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+
+    /* Gelen Sipariş & Garson Çağrı Kartları */
+    .alert-card {
+      background: var(--surface-2); border: 1px solid var(--warning); border-radius: 12px;
+      padding: 14px; margin-bottom: 12px; animation: pulseBorder 2s infinite;
+    }
+    .alert-card.waiter { border-color: var(--danger); }
+    @keyframes pulseBorder {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.25); }
+      50% { box-shadow: 0 0 0 5px rgba(245, 158, 11, 0); }
+    }
+    .alert-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .alert-top strong { font-size: 15px; color: var(--warning); }
+    .alert-card.waiter .alert-top strong { color: var(--danger); }
+    .alert-items { font-size: 13px; margin-bottom: 8px; line-height: 1.5; }
+    .alert-note { background: rgba(245, 158, 11, 0.12); color: #fcd34d; padding: 6px 10px; border-radius: 6px; font-size: 12px; margin-bottom: 10px; }
+    .alert-actions { display: flex; gap: 8px; }
+
+    /* Masa Grid */
+    .tables-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(155px, 1fr)); gap: 12px; }
+    .table-box {
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px;
+      padding: 16px 14px; cursor: pointer; transition: 0.15s; min-height: 105px;
+      display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .table-box:hover { border-color: var(--primary); transform: translateY(-2px); }
+    .table-box.occupied { background: rgba(16, 185, 129, 0.12); border-color: var(--success); }
+    .table-box strong { font-size: 15px; display: block; }
+    .table-status { font-size: 12px; color: var(--muted); }
+    .table-box.occupied .table-status { color: var(--success); font-weight: 700; font-size: 15px; }
+
+    /* Modal (Masa Adisyonu) */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.72); z-index: 50;
+      display: flex; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-box {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+      width: 100%; max-width: 560px; max-height: 90vh; overflow-y: auto; padding: 20px;
+    }
+    .bill-row { display: flex; justify-content: space-between; align-items: center; padding: 9px 0; border-bottom: 1px solid var(--border); gap: 8px; }
+    .qty-btn { width: 26px; height: 26px; border-radius: 6px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); font-weight: bold; }
+    .pay-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+
+    /* Gün Sonu İstatistikleri */
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; margin-bottom: 18px; }
+    .stat-card { background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
+    .stat-card span { font-size: 12px; color: var(--muted); display: block; margin-bottom: 6px; }
+    .stat-card strong { font-size: 22px; color: var(--text); }
+    .history-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; background: var(--surface-2); border-radius: 8px; margin-bottom: 8px; font-size: 13px; flex-wrap: wrap; gap: 8px; }
+  </style>
+</head>
+<body>
+
+  <!-- KASA GİRİŞ EKRANI -->
+  <div id="loginView" class="center-box">
+    <h2>Kasa & POS Girişi</h2>
+    <p>Canlı siparişleri ve masa hesaplarını yönetmek için işletme hesabınızla giriş yapın.</p>
+    <form id="loginForm">
+      <div class="form-group">
+        <label>İşletme E-posta</label>
+        <input type="email" id="loginEmail" required placeholder="kasa@aksoycafe.com">
+      </div>
+      <div class="form-group">
+        <label>Şifre</label>
+        <input type="password" id="loginPass" required placeholder="••••••••">
+      </div>
+      <button type="submit" class="btn-primary">Kasayı Aç</button>
+      <div id="loginError" style="color:var(--danger); font-size:13px; margin-top:10px; text-align:center;"></div>
+    </form>
+  </div>
+
+  <!-- ASKI EKRANI -->
+  <div id="suspendedView" class="center-box hidden" style="border-color: var(--danger);">
+    <h2 style="color: var(--danger);">Kasa Erişimi Askıda</h2>
+    <p>İşletme aboneliğiniz pasif durumda olduğu için kasa ekranı kilitlenmiştir.</p>
+    <button id="suspendedLogoutBtn" class="btn-outline" style="width:100%;">Çıkış Yap</button>
+  </div>
+
+  <!-- ANA KASA EKRANI -->
+  <div id="posView" class="hidden">
+    <header>
+      <div class="brand">
+        <div class="live-dot"></div>
+        <div>
+          <h1 id="shopTitle">Canlı Kasa</h1>
+          <span id="shopSubInfo">Bağlantı Aktif</span>
+        </div>
+      </div>
+      <div class="header-right">
+        <button id="soundToggleBtn" class="btn-outline btn-sm">🔔 Ses: Açık</button>
+        <a id="openMenuBtn" href="#" target="_blank"><button type="button" class="btn-outline btn-sm">QR Menü ↗</button></a>
+        <a id="openPanelBtn" href="#" target="_blank"><button type="button" class="btn-outline btn-sm">Ürün/Fiyat Paneli ↗</button></a>
+        <button id="logoutBtn" class="btn-outline btn-sm">Çıkış</button>
+      </div>
+    </header>
+
+    <div class="container">
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="tabLive">Masalar & Gelen Siparişler</button>
+        <button class="tab-btn" data-tab="tabReport">Gün Sonu & Kasa Özeti</button>
+      </div>
+
+      <!-- SEKME 1: CANLI OPERASYON -->
+      <div id="tabLive" class="tab-content">
+        <div class="pos-layout">
+          <!-- SOL KOLON: CANLI QR BİLDİRİMLERİ -->
+          <div>
+            <!-- Garson Çağrıları -->
+            <div id="waiterBox" class="card hidden" style="border-color: var(--danger);">
+              <div class="card-head">
+                <h3 style="color:var(--danger);">🔔 Garson Çağrıları</h3>
+                <span class="count-pill" style="background:var(--danger);" id="waiterCount">0</span>
+              </div>
+              <div id="waiterList"></div>
+            </div>
+
+            <!-- Gelen QR Siparişler -->
+            <div class="card">
+              <div class="card-head">
+                <h3>📲 Gelen QR Siparişler</h3>
+                <span class="count-pill" id="orderCount">0</span>
+              </div>
+              <div id="incomingOrdersList">
+                <p style="color:var(--muted); font-size:13px;">Bekleyen QR siparişi yok.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- SAĞ KOLON: MASALAR -->
+          <div class="card">
+            <div class="card-head">
+              <h3>Masalar & Açık Adisyonlar</h3>
+              <button id="addCustomTableBtn" class="btn-outline btn-sm">+ Özel Masa Aç</button>
+            </div>
+            <div id="tablesGrid" class="tables-grid"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SEKME 2: GÜN SONU & KASA RAPORU -->
+      <div id="tabReport" class="tab-content hidden">
+        <div class="stats-grid">
+          <div class="stat-card">
+            <span>Bugünkü Toplam Ciro</span>
+            <strong id="statTotal" style="color:var(--success);">0 ₺</strong>
+          </div>
+          <div class="stat-card">
+            <span>Nakit Tahsilat</span>
+            <strong id="statCash">0 ₺</strong>
+          </div>
+          <div class="stat-card">
+            <span>Kredi Kartı Tahsilat</span>
+            <strong id="statCard">0 ₺</strong>
+          </div>
+          <div class="stat-card">
+            <span>Kapanan Masa Adedi</span>
+            <strong id="statCount">0</strong>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h3>Kapanan Hesap Geçmişi</h3>
+            <button id="saveEndOfDayBtn" class="btn-primary" style="width:auto;">Gün Sonu Raporunu Kaydet</button>
+          </div>
+          <div id="closedSessionsList">
+            <p style="color:var(--muted); font-size:13px;">Henüz kapatılmış masa hesabı bulunmuyor.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MASA DETAY & ADİSYON MODALI -->
+  <div id="tableModal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="card-head">
+        <h3 id="modalTableTitle">Masa Adisyonu</h3>
+        <button id="closeTableModalBtn" class="btn-outline btn-sm">✕ Kapat</button>
+      </div>
+
+      <!-- Kasadan Hızlı Ürün Ekleme -->
+      <div style="display:flex; gap:8px; margin-bottom:14px; flex-wrap:wrap;">
+        <select id="manualProductSelect" style="flex:1; min-width:180px;"></select>
+        <button id="manualAddBtn" class="btn-primary" style="width:auto;">+ Adisyona Ekle</button>
+      </div>
+
+      <!-- Masa Ürün Listesi -->
+      <div id="modalBillItems" style="margin-bottom:14px;"></div>
+
+      <div style="display:flex; justify-content:space-between; align-items:center; font-size:18px; font-weight:800; padding-top:10px; border-top:1px solid var(--border);">
+        <span>Toplam Hesap:</span>
+        <span id="modalBillTotal" style="color:var(--success);">0 ₺</span>
+      </div>
+
+      <div class="pay-grid" id="paymentActions">
+        <button id="payCashBtn" class="btn-success">💵 Nakit Hesap Kapat</button>
+        <button id="payCardBtn" class="btn-primary">💳 Kartla Hesap Kapat</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { getDatabase, ref, get, set, push, remove, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCA6C37F0mrmiKvpbpZ1g-yXz56wlEag6I",
+      authDomain: "merkez-isletme.firebaseapp.com",
+      databaseURL: "https://merkez-isletme-default-rtdb.europe-west1.firebasedatabase.app",
+      projectId: "merkez-isletme",
+      storageBucket: "merkez-isletme.firebasestorage.app",
+      messagingSenderId: "861389195365",
+      appId: "1:861389195365:web:ec0a93b287f428b66e1e8c"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getDatabase(app);
+
+    let currentShopId = null;
+    let soundEnabled = true;
+    let initialLoadDone = false;
+    let lastOrderIds = new Set();
+    let lastWaiterIds = new Set();
+
+    let masalarCache = {};
+    let menuProductsCache = {};
+    let closedSessionsCache = {};
+    let selectedTableName = null;
+
+    const DEFAULT_TABLES = Array.from({ length: 12 }, (_, i) => `Masa ${i + 1}`);
+
+    // Tarayıcı İçi Zil Sesi (Harici ses dosyası gerektirmez)
+    function playNotificationChime() {
+      if (!soundEnabled) return;
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const now = ctx.currentTime;
+        [880, 1174.66].forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(freq, now + idx * 0.14);
+          gain.gain.setValueAtTime(0.18, now + idx * 0.14);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.14 + 0.35);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + idx * 0.14);
+          osc.stop(now + idx * 0.14 + 0.36);
+        });
+      } catch (e) {}
+    }
+
+    document.getElementById("soundToggleBtn").addEventListener("click", () => {
+      soundEnabled = !soundEnabled;
+      document.getElementById("soundToggleBtn").textContent = soundEnabled ? "🔔 Ses: Açık" : "🔕 Ses: Kapalı";
+      if (soundEnabled) playNotificationChime();
+    });
+
+    // Sekme Geçişleri
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".tab-content").forEach(c => c.classList.add("hidden"));
+        btn.classList.add("active");
+        document.getElementById(btn.dataset.tab).classList.remove("hidden");
+      });
+    });
+
+    // Oturum ve Dükkan Yetki Kontrolü
+    onAuthStateChanged(auth, async (user) => {
+      if (!user) {
+        document.getElementById("loginView").classList.remove("hidden");
+        document.getElementById("posView").classList.add("hidden");
+        document.getElementById("suspendedView").classList.add("hidden");
+        return;
+      }
+
+      const urlShop = new URLSearchParams(window.location.search).get("shop");
+      const superSnap = await get(ref(db, `super_admins/${user.uid}`));
+      const isSuper = superSnap.exists() && superSnap.val() === true;
+
+      if (isSuper && urlShop) {
+        currentShopId = urlShop;
+      } else {
+        const userShopSnap = await get(ref(db, `kullanicilar/${user.uid}/shopId`));
+        if (!userShopSnap.exists()) {
+          document.getElementById("loginError").textContent = "Bu hesaba bağlı bir işletme bulunamadı.";
+          await signOut(auth);
+          return;
+        }
+        currentShopId = userShopSnap.val();
+      }
+
+      initPosListeners();
+    });
+
+    function initPosListeners() {
+      document.getElementById("openMenuBtn").href = `index.html?shop=${currentShopId}&masa=Masa%201`;
+      document.getElementById("openPanelBtn").href = `panel.html?shop=${currentShopId}`;
+
+      // 1. İşletme Ayarları & Aktiflik Kontrolü
+      onValue(ref(db, `dukkanlar/${currentShopId}/ayarlar`), (snap) => {
+        if (!snap.exists()) return;
+        const ayar = snap.val();
+        if (ayar.aktif !== true) {
+          document.getElementById("loginView").classList.add("hidden");
+          document.getElementById("posView").classList.add("hidden");
+          document.getElementById("suspendedView").classList.remove("hidden");
+          return;
+        }
+        document.getElementById("loginView").classList.add("hidden");
+        document.getElementById("suspendedView").classList.add("hidden");
+        document.getElementById("posView").classList.remove("hidden");
+
+        document.getElementById("shopTitle").textContent = `${ayar.ad || currentShopId} — Canlı Kasa`;
+        document.getElementById("shopSubInfo").textContent = `Kimlik: ${currentShopId} | Gerçek Zamanlı Bağlantı Aktif`;
+        if (ayar.tema && ayar.tema.anaRenk) {
+          document.documentElement.style.setProperty("--primary", ayar.tema.anaRenk);
+        }
+      });
+
+      // 2. Menü Ürünleri (Kasadan manuel ekleme için)
+      onValue(ref(db, `dukkanlar/${currentShopId}/menu/urunler`), (snap) => {
+        menuProductsCache = snap.exists() ? snap.val() : {};
+        const sel = document.getElementById("manualProductSelect");
+        const ids = Object.keys(menuProductsCache);
+        sel.innerHTML = ids.length === 0
+          ? `<option value="">Menüde ürün yok</option>`
+          : ids.map(id => `<option value="${id}">${escapeHtml(menuProductsCache[id].ad)} (${menuProductsCache[id].fiyat} ₺)</option>`).join("");
+      });
+
+      // 3. Gelen QR Sipariş Bildirimleri
+      onValue(ref(db, `dukkanlar/${currentShopId}/siparis_bildirimleri`), (snap) => {
+        const listEl = document.getElementById("incomingOrdersList");
+        const countEl = document.getElementById("orderCount");
+        const orders = snap.exists() ? snap.val() : {};
+        const ids = Object.keys(orders);
+        countEl.textContent = ids.length;
+
+        // Yeni sipariş geldiyse ses çal
+        if (initialLoadDone) {
+          const hasNew = ids.some(id => !lastOrderIds.has(id));
+          if (hasNew) playNotificationChime();
+        }
+        lastOrderIds = new Set(ids);
+
+        if (ids.length === 0) {
+          listEl.innerHTML = `<p style="color:var(--muted); font-size:13px;">Bekleyen QR siparişi yok.</p>`;
+          return;
+        }
+
+        listEl.innerHTML = ids.map(id => {
+          const o = orders[id];
+          const itemsHtml = (o.urunler || []).map(u => `<div>• <strong>${u.adet}x</strong> ${escapeHtml(u.ad)} (${u.adet * u.fiyat} ₺)</div>`).join("");
+          const timeStr = o.tarih ? new Date(o.tarih).toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" }) : "";
+
+          return `
+            <div class="alert-card">
+              <div class="alert-top">
+                <strong>${escapeHtml(o.masa || "Bilinmeyen Masa")}</strong>
+                <span style="font-size:12px; color:var(--muted);">${timeStr} • <b>${o.toplamTutar || 0} ₺</b></span>
+              </div>
+              <div class="alert-items">${itemsHtml}</div>
+              ${o.not ? `<div class="alert-note">📝 Not: ${escapeHtml(o.not)}</div>` : ""}
+              <div class="alert-actions">
+                <button class="btn-success btn-sm" style="flex:1;" data-approve-order="${id}">✓ Onayla & Masaya Ekle</button>
+                <button class="btn-danger btn-sm" data-reject-order="${id}">Sil</button>
+              </div>
+            </div>
+          `;
+        }).join("");
+
+        listEl.querySelectorAll("[data-approve-order]").forEach(btn => {
+          btn.onclick = async () => {
+            const id = btn.dataset.approveOrder;
+            const order = orders[id];
+            if (!order) return;
+            const masaKey = sanitizeKey(order.masa || "Masa 1");
+            const existing = masalarCache[masaKey] || { ad: order.masa || "Masa 1", urunler: [] };
+            const updatedItems = [...(existing.urunler || [])];
+
+            (order.urunler || []).forEach(newItem => {
+              const found = updatedItems.find(x => x.ad === newItem.ad && Number(x.fiyat) === Number(newItem.fiyat));
+              if (found) found.adet += Number(newItem.adet);
+              else updatedItems.push({ ad: newItem.ad, fiyat: Number(newItem.fiyat), adet: Number(newItem.adet) });
+            });
+
+            await set(ref(db, `dukkanlar/${currentShopId}/masalar/${masaKey}`), {
+              ad: existing.ad || order.masa || "Masa 1",
+              acilisTarihi: existing.acilisTarihi || new Date().toISOString(),
+              urunler: updatedItems
+            });
+            await remove(ref(db, `dukkanlar/${currentShopId}/siparis_bildirimleri/${id}`));
+          };
+        });
+
+        listEl.querySelectorAll("[data-reject-order]").forEach(btn => {
+          btn.onclick = () => {
+            if (confirm("Bu sipariş bildirimini silmek istiyor musunuz?")) {
+              remove(ref(db, `dukkanlar/${currentShopId}/siparis_bildirimleri/${btn.dataset.rejectOrder}`));
+            }
+          };
+        });
+      });
+
+      // 4. Garson Çağrıları
+      onValue(ref(db, `dukkanlar/${currentShopId}/garson_cagrilari`), (snap) => {
+        const box = document.getElementById("waiterBox");
+        const listEl = document.getElementById("waiterList");
+        const calls = snap.exists() ? snap.val() : {};
+        const ids = Object.keys(calls);
+
+        if (initialLoadDone) {
+          const hasNew = ids.some(id => !lastWaiterIds.has(id));
+          if (hasNew) playNotificationChime();
+        }
+        lastWaiterIds = new Set(ids);
+        initialLoadDone = true;
+
+        if (ids.length === 0) {
+          box.classList.add("hidden");
+          return;
+        }
+
+        box.classList.remove("hidden");
+        document.getElementById("waiterCount").textContent = ids.length;
+        listEl.innerHTML = ids.map(id => {
+          const c = calls[id];
+          const timeStr = c.tarih ? new Date(c.tarih).toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" }) : "";
+          return `
+            <div class="alert-card waiter" style="display:flex; justify-content:space-between; align-items:center;">
+              <div>
+                <strong>${escapeHtml(c.masa)}</strong>
+                <div style="font-size:12px; color:var(--muted);">Garson bekliyor • ${timeStr}</div>
+              </div>
+              <button class="btn-outline btn-sm" data-dismiss-call="${id}">İlgilenildi ✓</button>
+            </div>
+          `;
+        }).join("");
+
+        listEl.querySelectorAll("[data-dismiss-call]").forEach(btn => {
+          btn.onclick = () => remove(ref(db, `dukkanlar/${currentShopId}/garson_cagrilari/${btn.dataset.dismissCall}`));
+        });
+      });
+
+      // 5. Masalar & Açık Adisyonlar
+      onValue(ref(db, `dukkanlar/${currentShopId}/masalar`), (snap) => {
+        masalarCache = snap.exists() ? snap.val() : {};
+        renderTables();
+        if (selectedTableName) renderTableModal(selectedTableName);
+      });
+
+      // 6. Kapanan Oturumlar (Gün Sonu Özeti)
+      onValue(ref(db, `dukkanlar/${currentShopId}/kapali_oturumlar`), (snap) => {
+        closedSessionsCache = snap.exists() ? snap.val() : {};
+        renderReport();
+      });
+    }
+
+    function renderTables() {
+      const grid = document.getElementById("tablesGrid");
+      const allKeys = new Set(DEFAULT_TABLES.map(t => sanitizeKey(t)));
+      Object.keys(masalarCache).forEach(k => allKeys.add(k));
+
+      grid.innerHTML = Array.from(allKeys).map(key => {
+        const m = masalarCache[key];
+        const displayName = (m && m.ad) ? m.ad : key.replace(/_/g, " ");
+        const items = (m && m.urunler) ? m.urunler : [];
+        const total = items.reduce((s, i) => s + (i.adet * i.fiyat), 0);
+        const occupied = items.length > 0 && total > 0;
+
+        return `
+          <div class="table-box ${occupied ? "occupied" : ""}" data-table-key="${key}" data-table-label="${escapeHtml(displayName)}">
+            <strong>${escapeHtml(displayName)}</strong>
+            <div class="table-status">${occupied ? `${total.toLocaleString("tr-TR")} ₺ (${items.reduce((s,i)=>s+i.adet,0)} ürün)` : "Boş Masa"}</div>
+          </div>
+        `;
+      }).join("");
+
+      grid.querySelectorAll(".table-box").forEach(box => {
+        box.onclick = () => {
+          selectedTableName = box.dataset.tableKey;
+          document.getElementById("modalTableTitle").textContent = `${box.dataset.tableLabel} — Adisyon Detayı`;
+          document.getElementById("tableModal").classList.remove("hidden");
+          renderTableModal(selectedTableName);
+        };
+      });
+    }
+
+    function renderTableModal(tableKey) {
+      const m = masalarCache[tableKey] || { ad: tableKey.replace(/_/g, " "), urunler: [] };
+      const items = m.urunler || [];
+      const listEl = document.getElementById("modalBillItems");
+
+      if (items.length === 0) {
+        listEl.innerHTML = `<p style="color:var(--muted); font-size:13px; padding:12px 0;">Bu masada henüz açık sipariş bulunmuyor.</p>`;
+        document.getElementById("modalBillTotal").textContent = "0 ₺";
+        document.getElementById("paymentActions").classList.add("hidden");
+        return;
+      }
+
+      document.getElementById("paymentActions").classList.remove("hidden");
+      let total = 0;
+      listEl.innerHTML = items.map((item, idx) => {
+        total += item.adet * item.fiyat;
+        return `
+          <div class="bill-row">
+            <div>
+              <strong>${escapeHtml(item.ad)}</strong>
+              <div style="font-size:12px; color:var(--muted);">${item.fiyat} ₺ × ${item.adet} = <b>${item.adet * item.fiyat} ₺</b></div>
+            </div>
+            <div style="display:flex; gap:6px; align-items:center;">
+              <button class="qty-btn" data-bill-dec="${idx}">-</button>
+              <span>${item.adet}</span>
+              <button class="qty-btn" data-bill-inc="${idx}">+</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      document.getElementById("modalBillTotal").textContent = `${total.toLocaleString("tr-TR")} ₺`;
+
+      listEl.querySelectorAll("[data-bill-inc]").forEach(btn => {
+        btn.onclick = () => updateBillItemQty(tableKey, parseInt(btn.dataset.billInc), 1);
+      });
+      listEl.querySelectorAll("[data-bill-dec]").forEach(btn => {
+        btn.onclick = () => updateBillItemQty(tableKey, parseInt(btn.dataset.billDec), -1);
+      });
+    }
+
+    async function updateBillItemQty(tableKey, index, delta) {
+      const m = masalarCache[tableKey];
+      if (!m || !m.urunler) return;
+      const updated = [...m.urunler];
+      updated[index].adet += delta;
+      if (updated[index].adet <= 0) updated.splice(index, 1);
+
+      if (updated.length === 0) {
+        await remove(ref(db, `dukkanlar/${currentShopId}/masalar/${tableKey}`));
+      } else {
+        await set(ref(db, `dukkanlar/${currentShopId}/masalar/${tableKey}`), { ...m, urunler: updated });
+      }
+    }
+
+    // Kasadan Manuel Ürün Ekleme
+    document.getElementById("manualAddBtn").addEventListener("click", async () => {
+      if (!selectedTableName) return;
+      const prodId = document.getElementById("manualProductSelect").value;
+      const prod = menuProductsCache[prodId];
+      if (!prod) return;
+
+      const existing = masalarCache[selectedTableName] || { ad: selectedTableName.replace(/_/g, " "), urunler: [] };
+      const updated = [...(existing.urunler || [])];
+      const found = updated.find(x => x.ad === prod.ad && Number(x.fiyat) === Number(prod.fiyat));
+      if (found) found.adet += 1;
+      else updated.push({ ad: prod.ad, fiyat: Number(prod.fiyat), adet: 1 });
+
+      await set(ref(db, `dukkanlar/${currentShopId}/masalar/${selectedTableName}`), {
+        ad: existing.ad,
+        acilisTarihi: existing.acilisTarihi || new Date().toISOString(),
+        urunler: updated
+      });
+    });
+
+    // Hesabı Kapat (Nakit veya Kart)
+    async function closeTableAccount(odemeTuru) {
+      if (!selectedTableName) return;
+      const m = masalarCache[selectedTableName];
+      if (!m || !m.urunler || m.urunler.length === 0) return;
+
+      const toplam = m.urunler.reduce((s, i) => s + i.adet * i.fiyat, 0);
+      await push(ref(db, `dukkanlar/${currentShopId}/kapali_oturumlar`), {
+        masa: m.ad || selectedTableName,
+        urunler: m.urunler,
+        toplamTutar: toplam,
+        odemeTuru,
+        kapanisTarihi: new Date().toISOString()
+      });
+
+      await remove(ref(db, `dukkanlar/${currentShopId}/masalar/${selectedTableName}`));
+      document.getElementById("tableModal").classList.add("hidden");
+      selectedTableName = null;
+    }
+
+    document.getElementById("payCashBtn").addEventListener("click", () => closeTableAccount("Nakit"));
+    document.getElementById("payCardBtn").addEventListener("click", () => closeTableAccount("Kredi Kartı"));
+
+    document.getElementById("addCustomTableBtn").addEventListener("click", async () => {
+      const name = prompt("Yeni masa veya bölüm adı (Örn: Bahçe 1):");
+      if (!name || !name.trim()) return;
+      const key = sanitizeKey(name.trim());
+      await set(ref(db, `dukkanlar/${currentShopId}/masalar/${key}`), {
+        ad: name.trim(),
+        acilisTarihi: new Date().toISOString(),
+        urunler: []
+      });
+    });
+
+    // Gün Sonu Raporu Çizimi
+    function renderReport() {
+      const today = new Date().toISOString().slice(0, 10);
+      const sessions = Object.values(closedSessionsCache).filter(s => (s.kapanisTarihi || "").startsWith(today));
+
+      let total = 0, cash = 0, card = 0;
+      sessions.forEach(s => {
+        const amt = Number(s.toplamTutar) || 0;
+        total += amt;
+        if (s.odemeTuru === "Nakit") cash += amt;
+        else card += amt;
+      });
+
+      document.getElementById("statTotal").textContent = `${total.toLocaleString("tr-TR")} ₺`;
+      document.getElementById("statCash").textContent = `${cash.toLocaleString("tr-TR")} ₺`;
+      document.getElementById("statCard").textContent = `${card.toLocaleString("tr-TR")} ₺`;
+      document.getElementById("statCount").textContent = sessions.length;
+
+      const listEl = document.getElementById("closedSessionsList");
+      if (sessions.length === 0) {
+        listEl.innerHTML = `<p style="color:var(--muted); font-size:13px;">Bugün kapatılmış masa hesabı bulunmuyor.</p>`;
+        return;
+      }
+
+      listEl.innerHTML = sessions.reverse().map(s => {
+        const timeStr = new Date(s.kapanisTarihi).toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" });
+        return `
+          <div class="history-row">
+            <div><strong>${escapeHtml(s.masa)}</strong> • <span style="color:var(--muted);">${timeStr}</span></div>
+            <div><span style="color:var(--muted); margin-right:10px;">${escapeHtml(s.odemeTuru)}</span><strong style="color:var(--success);">${Number(s.toplamTutar).toLocaleString("tr-TR")} ₺</strong></div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    document.getElementById("saveEndOfDayBtn").addEventListener("click", async () => {
+      if (!currentShopId) return;
+      const today = new Date().toISOString().slice(0, 10);
+      const sessions = Object.values(closedSessionsCache).filter(s => (s.kapanisTarihi || "").startsWith(today));
+      const toplamCiro = sessions.reduce((s, x) => s + (Number(x.toplamTutar) || 0), 0);
+
+      await push(ref(db, `dukkanlar/${currentShopId}/gun_sonu`), {
+        tarih: new Date().toISOString(),
+        kapananMasaSayisi: sessions.length,
+        toplamCiro
+      });
+      alert(`Gün sonu raporu kaydedildi. Toplam Ciro: ${toplamCiro.toLocaleString("tr-TR")} ₺`);
+    });
+
+    document.getElementById("closeTableModalBtn").addEventListener("click", () => {
+      document.getElementById("tableModal").classList.add("hidden");
+      selectedTableName = null;
+    });
+
+    document.getElementById("loginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      document.getElementById("loginError").textContent = "";
+      try {
+        await signInWithEmailAndPassword(
+          auth,
+          document.getElementById("loginEmail").value.trim(),
+          document.getElementById("loginPass").value
+        );
+      } catch (err) {
+        document.getElementById("loginError").textContent = "Giriş başarısız: E-posta veya şifre hatalı.";
+      }
+    });
+
+    document.getElementById("logoutBtn").addEventListener("click", () => signOut(auth));
+    document.getElementById("suspendedLogoutBtn").addEventListener("click", () => signOut(auth));
+
+    function sanitizeKey(str) {
+      return String(str || "Masa_1").trim().replace(/[.#$\[\]\/]/g, "_");
+    }
+    function escapeHtml(str) {
+      return String(str || "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+    }
+  </script>
+</body>
+</html>
