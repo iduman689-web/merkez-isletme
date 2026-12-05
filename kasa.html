@@ -44,6 +44,7 @@
       cursor: pointer; font-size: 13px; transition: 0.2s;
     }
     .btn-primary { background: var(--primary); color: #fff; width: 100%; }
+    .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
     .btn-success { background: var(--success); color: #fff; }
     .btn-danger { background: rgba(239, 68, 68, 0.15); color: var(--danger); border: 1px solid var(--danger); }
     .btn-outline { background: transparent; color: var(--muted); border: 1px solid var(--border); }
@@ -145,7 +146,7 @@
         <label>Şifre</label>
         <input type="password" id="loginPass" required placeholder="••••••••">
       </div>
-      <button type="submit" class="btn-primary">Kasayı Aç</button>
+      <button type="submit" id="loginSubmitBtn" class="btn-primary">Kasayı Aç</button>
       <div id="loginError" style="color:var(--danger); font-size:13px; margin-top:10px; text-align:center;"></div>
     </form>
   </div>
@@ -343,6 +344,7 @@
     });
 
     onAuthStateChanged(auth, async (user) => {
+      const loginErr = document.getElementById("loginError");
       if (!user) {
         document.getElementById("loginView").classList.remove("hidden");
         document.getElementById("posView").classList.add("hidden");
@@ -351,20 +353,30 @@
         return;
       }
 
-      const superSnap = await get(ref(db, `super_admins/${user.uid}`));
-      isSuperAdmin = superSnap.exists() && superSnap.val() === true;
-
-      if (isSuperAdmin) {
-        await setupSuperAdminPos();
-      } else {
-        const userShopSnap = await get(ref(db, `kullanicilar/${user.uid}/shopId`));
-        if (!userShopSnap.exists()) {
-          document.getElementById("loginError").textContent = "Bu hesaba bağlı bir işletme bulunamadı.";
-          await signOut(auth);
-          return;
+      try {
+        // Normal dükkan kullanıcıları super_admins düğümünü okuyamadığı için hata yakalanır
+        isSuperAdmin = false;
+        try {
+          const superSnap = await get(ref(db, `super_admins/${user.uid}`));
+          isSuperAdmin = superSnap.exists() && superSnap.val() === true;
+        } catch (e) {
+          isSuperAdmin = false;
         }
-        currentShopId = userShopSnap.val();
-        initPosListeners();
+
+        if (isSuperAdmin) {
+          await setupSuperAdminPos();
+        } else {
+          const userShopSnap = await get(ref(db, `kullanicilar/${user.uid}/shopId`));
+          if (!userShopSnap.exists()) {
+            loginErr.textContent = "Bu hesaba bağlı bir işletme bulunamadı.";
+            await signOut(auth);
+            return;
+          }
+          currentShopId = userShopSnap.val();
+          initPosListeners();
+        }
+      } catch (err) {
+        loginErr.textContent = "Bağlantı hatası: " + err.message;
       }
     });
 
@@ -770,7 +782,11 @@
 
     document.getElementById("loginForm").addEventListener("submit", async (e) => {
       e.preventDefault();
+      const btn = document.getElementById("loginSubmitBtn");
       document.getElementById("loginError").textContent = "";
+      btn.disabled = true;
+      btn.textContent = "Giriş yapılıyor...";
+
       try {
         await signInWithEmailAndPassword(
           auth,
@@ -778,7 +794,10 @@
           document.getElementById("loginPass").value
         );
       } catch (err) {
-        document.getElementById("loginError").textContent = "Giriş başarısız: E-posta veya şifre hatalı.";
+        document.getElementById("loginError").textContent = "Giriş başarısız: " + err.message;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Kasayı Aç";
       }
     });
 
